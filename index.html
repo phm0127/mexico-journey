@@ -229,7 +229,7 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
     </div>
   </div>
     <p class="estimate" id="timeline-error" hidden>시간 탐색을 열지 못했어요. 현재 상태와 일정표는 계속 볼 수 있어요.</p>
-    <details class="time-explorer" id="time-explorer" hidden>
+    <details class="time-explorer" id="time-explorer" open hidden>
       <summary>시간 탐색 <span>한국 시간</span></summary>
       <div class="explorer-top">
         <label for="time-range">미리 볼 시간</label>
@@ -579,6 +579,7 @@ function divePeriod() { return {}; }
       tick.addEventListener('click',function(){if(day!==null)pick(day+Number(tick.getAttribute('data-minute'))*trip.minute);});
     });
     enabled=true;explorer.hidden=false;
+    if(explorer.open&&!built)build();
     safelySync();
     setInterval(function(){if(enabled)safelySync();},1000);
   } catch(error) {
