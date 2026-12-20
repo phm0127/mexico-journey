@@ -188,6 +188,37 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
  .clock small{flex-basis:100%}
 }
 @media(max-width:460px){.milestones{grid-template-columns:1fr}.milestone{padding-block:7px}.mode-label{padding-inline:6px}}
+.photo-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 2px}
+.photo-strip button{position:relative;display:block;padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#dce4dd;transition:transform var(--duration-fast,150ms) ease,box-shadow var(--duration-fast,150ms) ease}
+.photo-strip button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #082b3226}
+.photo-strip button:active{transform:translateY(0) scale(.98)}
+.photo-strip img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-strip .more::after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;background:#082b32b3;color:#f2fbf7;font-weight:800;font-size:.95rem;letter-spacing:-.02em}
+.photo-label{grid-column:1/-1;margin:6px 0 0;font-size:.74rem;font-weight:760;color:var(--green);letter-spacing:.02em}
+.album{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#05191ef7;color:#eef8f3;overflow:hidden}
+.album[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.album::backdrop{background:#020c0fcc}
+.album-bar{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px)}
+.album-bar>div{flex:1;min-width:0}
+.album-kicker{margin:0;font-size:.76rem;color:#9cc9b8;font-weight:700}
+.album-bar h2{margin:0;font-size:1.05rem;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.album-count{font-size:.85rem;font-weight:720;color:#c3e9d6;font-variant-numeric:tabular-nums}
+.album button{background:#ffffff14;color:inherit;border:1px solid #ffffff26;border-radius:50%;width:42px;height:42px;font-size:1.2rem;line-height:1;display:grid;place-items:center}
+.album button:hover{background:#ffffff2b}
+.album-stage{position:relative;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;padding:0 clamp(8px,5vw,72px)}
+.album-stage img{width:100%;height:100%;min-height:0;min-width:0;max-width:100%;object-fit:contain;transition:opacity 180ms ease}
+.album-stage img.loading{opacity:.35}
+.album-stage figcaption{text-align:center;font-size:.8rem;color:#a7c7bc;padding:8px 0 2px;font-variant-numeric:tabular-nums}
+.album-stage .album-prev,.album-stage .album-next{position:absolute;top:calc(50% - 21px);backdrop-filter:blur(6px)}
+.album-prev{left:clamp(6px,1.5vw,18px)}
+.album-next{right:clamp(6px,1.5vw,18px)}
+.album-rail{display:flex;gap:5px;overflow-x:auto;padding:10px clamp(14px,3vw,28px) 16px;scrollbar-width:thin}
+.album-rail .album-thumb{flex:0 0 auto;width:64px;height:48px;border-radius:6px;padding:0;overflow:hidden;opacity:.5;border:2px solid transparent}
+.album-rail .album-thumb[aria-current=true]{opacity:1;border-color:#c3e9d6}
+.album-rail .album-thumb:hover{opacity:.9;background:transparent}
+.album-rail img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:680px){.album-stage{padding-inline:0}.album-stage .album-prev,.album-stage .album-next{width:36px;height:36px;background:#05191e99}}
+@media(prefers-reduced-motion:reduce){.photo-strip button,.album-stage img{transition:none}}
 </style>
 
 </head>
@@ -259,7 +290,7 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
 <section class="wrap key-itinerary" id="itinerary" aria-labelledby="key-title">
   <div class="itinerary-heading">
     <h2 id="key-title">핵심 일정</h2>
-    <p>한국 시간 기준 · 현지 날짜 함께 표시 · 세부 활동 일정은 생략했어요</p>
+    <p>한국 시간 기준 · 현지 날짜 함께 표시</p>
   </div>
   <div class="milestones">
         <article class="event milestone" data-event-index="0" data-date-zone="korea" data-group="out" data-status="비행 예정" data-place="인천 → 멕시코시티" data-contact="air">
@@ -586,6 +617,144 @@ function divePeriod() { return {}; }
     explorer.hidden=true;
     el('timeline-error').hidden=false;
   }
+}());
+</script>
+<dialog class="album" id="album" aria-labelledby="album-title">
+  <div class="album-bar">
+    <div><p class="album-kicker" id="album-kicker">사진첩</p><h2 id="album-title"></h2></div>
+    <span class="album-count" id="album-count" aria-live="polite"></span>
+    <button type="button" id="album-close" aria-label="사진첩 닫기">✕</button>
+  </div>
+  <figure class="album-stage">
+    <img id="album-image" alt="">
+    <figcaption id="album-caption"></figcaption>
+    <button type="button" class="album-prev" id="album-prev" aria-label="이전 사진">‹</button>
+    <button type="button" class="album-next" id="album-next" aria-label="다음 사진">›</button>
+  </figure>
+  <div class="album-rail" id="album-rail" role="group" aria-label="사진 목록"></div>
+</dialog>
+<script src="photos/manifest.js"></script>
+<script>
+(function () {
+  'use strict';
+  var photos = window.tripPhotos;
+  var dialog = document.getElementById('album');
+  if (!Array.isArray(photos) || !photos.length || !dialog || typeof dialog.showModal !== 'function') return;
+  var el = function (id) { return document.getElementById(id); };
+  var HOUR = 3600000, STRIP_SIZE = 6, SWIPE_PX = 40;
+  var ZONES = { korea: { shift: 9, label: '한국' }, baja: { shift: -7, label: '현지' }, mexico: { shift: -6, label: '현지' } };
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function stampLabel(stamp, zone) {
+    var d = new Date(stamp + zone.shift * HOUR);
+    return zone.label + ' ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '. (' + WEEKDAYS[d.getUTCDay()] + ') ' +
+      pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+  function rowStart(row) {
+    var time = row.querySelector('.when time');
+    return Date.parse(time ? time.getAttribute('datetime') : row.getAttribute('data-start'));
+  }
+  var events = Array.prototype.map.call(document.querySelectorAll('.milestone[data-event-index]'), function (row) {
+    return { row: row, start: rowStart(row), title: row.querySelector('.event-title').firstChild.nodeValue.trim(),
+      zone: ZONES[row.getAttribute('data-date-zone')] || ZONES.baja, photos: [] };
+  }).filter(function (event) { return isFinite(event.start); })
+    .sort(function (a, b) { return a.start - b.start; });
+  if (!events.length) return;
+
+  photos.map(function (photo) { return Object.assign({}, photo, { stamp: Date.parse(photo.taken) }); })
+    .filter(function (photo) { return isFinite(photo.stamp) && photo.stamp >= events[0].start; })
+    .sort(function (a, b) { return a.stamp - b.stamp; })
+    .forEach(function (photo) {
+      var owner = events.filter(function (event) { return event.start <= photo.stamp; }).pop();
+      owner.photos.push(photo);
+    });
+
+  function thumbImage(photo, alt) {
+    var img = document.createElement('img');
+    img.src = 'photos/thumb/' + encodeURIComponent(photo.id) + '.webp';
+    img.alt = alt; img.loading = 'lazy'; img.decoding = 'async';
+    img.width = 160; img.height = 120;
+    return img;
+  }
+
+  var album = null, index = 0, railButtons = [];
+  function show(next) {
+    index = (next + album.photos.length) % album.photos.length;
+    var photo = album.photos[index];
+    var image = el('album-image');
+    image.classList.add('loading');
+    image.onload = function () { image.classList.remove('loading'); };
+    image.src = 'photos/full/' + encodeURIComponent(photo.id) + '.webp';
+    image.width = photo.w; image.height = photo.h;
+    image.alt = album.title + ' 사진 ' + (index + 1);
+    el('album-count').textContent = (index + 1) + ' / ' + album.photos.length;
+    el('album-caption').textContent = stampLabel(photo.stamp, album.zone) + ' · ' + stampLabel(photo.stamp, ZONES.korea);
+    railButtons.forEach(function (button, i) { button.setAttribute('aria-current', String(i === index)); });
+    var current = railButtons[index];
+    if (current) current.scrollIntoView({ block: 'nearest', inline: 'center' });
+    [index + 1, index - 1].forEach(function (i) {
+      var neighbour = album.photos[(i + album.photos.length) % album.photos.length];
+      new Image().src = 'photos/full/' + encodeURIComponent(neighbour.id) + '.webp';
+    });
+  }
+  function open(event, start) {
+    album = event;
+    el('album-title').textContent = event.title;
+    el('album-kicker').textContent = '사진첩 · ' + event.photos.length + '장';
+    var rail = el('album-rail');
+    rail.textContent = '';
+    railButtons = event.photos.map(function (photo, i) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'album-thumb';
+      button.setAttribute('aria-label', (i + 1) + '번째 사진');
+      button.appendChild(thumbImage(photo, ''));
+      button.addEventListener('click', function () { show(i); });
+      rail.appendChild(button);
+      return button;
+    });
+    dialog.showModal();
+    show(start);
+  }
+
+  events.forEach(function (event) {
+    if (!event.photos.length) return;
+    var label = document.createElement('p');
+    label.className = 'photo-label';
+    label.textContent = '사진 ' + event.photos.length + '장';
+    var strip = document.createElement('div');
+    strip.className = 'photo-strip';
+    event.photos.slice(0, STRIP_SIZE).forEach(function (photo, i) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      var rest = event.photos.length - STRIP_SIZE;
+      var isLast = i === STRIP_SIZE - 1 && rest > 0;
+      if (isLast) { button.className = 'more'; button.setAttribute('data-more', '+' + rest); }
+      button.setAttribute('aria-label', event.title + ' 사진첩 열기' + (isLast ? ' (' + event.photos.length + '장)' : ''));
+      button.appendChild(thumbImage(photo, ''));
+      button.addEventListener('click', function () { open(event, i); });
+      strip.appendChild(button);
+    });
+    event.row.appendChild(label);
+    event.row.appendChild(strip);
+  });
+
+  el('album-close').addEventListener('click', function () { dialog.close(); });
+  el('album-prev').addEventListener('click', function () { show(index - 1); });
+  el('album-next').addEventListener('click', function () { show(index + 1); });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+  });
+  var touchX = null;
+  var stage = dialog.querySelector('.album-stage');
+  stage.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > SWIPE_PX) show(index + (dx < 0 ? 1 : -1));
+  });
 }());
 </script>
 </body>
