@@ -188,23 +188,33 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
  .clock small{flex-basis:100%}
 }
 @media(max-width:460px){.milestones{grid-template-columns:1fr}.milestone{padding-block:7px}.mode-label{padding-inline:6px}}
-.photo-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 2px}
-.photo-strip button{position:relative;display:block;padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#dce4dd;transition:transform var(--duration-fast,150ms) ease,box-shadow var(--duration-fast,150ms) ease}
+.photo-label{grid-column:1/-1;margin:6px 0 0;font-size:.74rem;font-weight:760;color:var(--green);letter-spacing:.02em}
+.photo-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;margin:6px 0 2px}
+.photo-strip button{position:relative;display:block;padding:0;border:0;border-radius:9px;overflow:hidden;aspect-ratio:4/3;background:#dce4dd;text-align:left;transition:transform var(--duration-fast,150ms) ease,box-shadow var(--duration-fast,150ms) ease}
 .photo-strip button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #082b3226}
 .photo-strip button:active{transform:translateY(0) scale(.98)}
 .photo-strip img{display:block;width:100%;height:100%;object-fit:cover}
-.photo-strip .more::after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;background:#082b32b3;color:#f2fbf7;font-weight:800;font-size:.95rem;letter-spacing:-.02em}
-.photo-label{grid-column:1/-1;margin:6px 0 0;font-size:.74rem;font-weight:760;color:var(--green);letter-spacing:.02em}
+.photo-strip .tile-label{position:absolute;inset:auto 0 0 0;padding:16px 7px 5px;background:linear-gradient(0deg,#061f27e6,#061f2700);color:#f2fbf7;line-height:1.2}
+.photo-strip .tile-label b{display:block;font-size:.74rem;font-weight:800;letter-spacing:-.01em}
+.photo-strip .tile-label small{font-size:.66rem;font-weight:650;color:#c3e9d6}
+.photo-strip .more::after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;background:#082b32b3;color:#f2fbf7;font-weight:800;font-size:.95rem}
 .album{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#05191ef7;color:#eef8f3;overflow:hidden}
-.album[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.album[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
 .album::backdrop{background:#020c0fcc}
-.album-bar{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px)}
+.album-bar{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px) 8px}
 .album-bar>div{flex:1;min-width:0}
 .album-kicker{margin:0;font-size:.76rem;color:#9cc9b8;font-weight:700}
 .album-bar h2{margin:0;font-size:1.05rem;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.album-count{font-size:.85rem;font-weight:720;color:#c3e9d6;font-variant-numeric:tabular-nums}
-.album button{background:#ffffff14;color:inherit;border:1px solid #ffffff26;border-radius:50%;width:42px;height:42px;font-size:1.2rem;line-height:1;display:grid;place-items:center}
-.album button:hover{background:#ffffff2b}
+.album-count{font-size:.85rem;font-weight:720;color:#c3e9d6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.album-bar button,.album-stage button{background:#ffffff14;color:inherit;border:1px solid #ffffff26;border-radius:50%;width:42px;height:42px;font-size:1.2rem;line-height:1;display:grid;place-items:center}
+.album-bar button:hover,.album-stage button:hover{background:#ffffff2b}
+.album-sections{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;font-size:inherit;color:inherit;padding:2px clamp(14px,3vw,28px) 10px;scrollbar-width:none}
+.album-sections::-webkit-scrollbar{display:none}
+.album-sections button{flex:0 0 auto;border:1px solid #ffffff24;background:transparent;color:#cfe7dd;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:720;white-space:nowrap;transition:background-color var(--duration-fast,150ms) ease,color var(--duration-fast,150ms) ease}
+.album-sections button span{margin-left:5px;font-weight:600;color:#8fb8a9}
+.album-sections button:hover{background:#ffffff14}
+.album-sections button[aria-current=true]{background:#c3e9d6;color:#082b32;border-color:#c3e9d6}
+.album-sections button[aria-current=true] span{color:#195c4b}
 .album-stage{position:relative;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;padding:0 clamp(8px,5vw,72px)}
 .album-stage img{width:100%;height:100%;min-height:0;min-width:0;max-width:100%;object-fit:contain;transition:opacity 180ms ease}
 .album-stage img.loading{opacity:.35}
@@ -212,13 +222,15 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
 .album-stage .album-prev,.album-stage .album-next{position:absolute;top:calc(50% - 21px);backdrop-filter:blur(6px)}
 .album-prev{left:clamp(6px,1.5vw,18px)}
 .album-next{right:clamp(6px,1.5vw,18px)}
-.album-rail{display:flex;gap:5px;overflow-x:auto;padding:10px clamp(14px,3vw,28px) 16px;scrollbar-width:thin}
-.album-rail .album-thumb{flex:0 0 auto;width:64px;height:48px;border-radius:6px;padding:0;overflow:hidden;opacity:.5;border:2px solid transparent}
+.album-rail{display:flex;align-items:stretch;gap:5px;overflow-x:auto;padding:10px clamp(14px,3vw,28px) 16px;scrollbar-width:thin}
+.album-rail .rail-divider{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding:0 6px 0 10px;margin-left:6px;border-left:1px solid #ffffff2e;font-size:.68rem;font-weight:780;color:#9cc9b8;line-height:1.25;white-space:nowrap}
+.album-rail .rail-divider:first-child{margin-left:0;padding-left:0;border-left:0}
+.album-rail .album-thumb{flex:0 0 auto;width:64px;height:48px;border-radius:6px;padding:0;overflow:hidden;opacity:.5;border:2px solid transparent;background:transparent}
 .album-rail .album-thumb[aria-current=true]{opacity:1;border-color:#c3e9d6}
-.album-rail .album-thumb:hover{opacity:.9;background:transparent}
+.album-rail .album-thumb:hover{opacity:.9}
 .album-rail img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:680px){.album-stage{padding-inline:0}.album-stage .album-prev,.album-stage .album-next{width:36px;height:36px;background:#05191e99}}
-@media(prefers-reduced-motion:reduce){.photo-strip button,.album-stage img{transition:none}}
+@media(prefers-reduced-motion:reduce){.photo-strip button,.album-stage img,.album-sections button{transition:none}}
 </style>
 
 </head>
@@ -625,6 +637,7 @@ function divePeriod() { return {}; }
     <span class="album-count" id="album-count" aria-live="polite"></span>
     <button type="button" id="album-close" aria-label="사진첩 닫기">✕</button>
   </div>
+  <nav class="album-sections" id="album-sections" aria-label="날짜·시간대"></nav>
   <figure class="album-stage">
     <img id="album-image" alt="">
     <figcaption id="album-caption"></figcaption>
@@ -641,19 +654,21 @@ function divePeriod() { return {}; }
   var dialog = document.getElementById('album');
   if (!Array.isArray(photos) || !photos.length || !dialog || typeof dialog.showModal !== 'function') return;
   var el = function (id) { return document.getElementById(id); };
-  var HOUR = 3600000, STRIP_SIZE = 6, SWIPE_PX = 40;
+  var HOUR = 3600000, MAX_TILES = 6, SWIPE_PX = 40, SESSION_GAP = 2 * HOUR;
   var ZONES = { korea: { shift: 9, label: '한국' }, baja: { shift: -7, label: '현지' }, mexico: { shift: -6, label: '현지' } };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var DAYPARTS = [[0, '새벽'], [5, '오전'], [12, '오후'], [17, '저녁'], [21, '밤']];
   function pad(n) { return n < 10 ? '0' + n : String(n); }
-  function stampLabel(stamp, zone) {
-    var d = new Date(stamp + zone.shift * HOUR);
-    return zone.label + ' ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '. (' + WEEKDAYS[d.getUTCDay()] + ') ' +
-      pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
-  }
+  function local(stamp, zone) { return new Date(stamp + zone.shift * HOUR); }
+  function dateText(d) { return (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '. (' + WEEKDAYS[d.getUTCDay()] + ')'; }
+  function clockText(d) { return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+  function stampLabel(stamp, zone) { var d = local(stamp, zone); return zone.label + ' ' + dateText(d) + ' ' + clockText(d); }
+  function daypart(hour) { return DAYPARTS.filter(function (part) { return part[0] <= hour; }).pop()[1]; }
   function rowStart(row) {
     var time = row.querySelector('.when time');
     return Date.parse(time ? time.getAttribute('datetime') : row.getAttribute('data-start'));
   }
+
   var events = Array.prototype.map.call(document.querySelectorAll('.milestone[data-event-index]'), function (row) {
     return { row: row, start: rowStart(row), title: row.querySelector('.event-title').firstChild.nodeValue.trim(),
       zone: ZONES[row.getAttribute('data-date-zone')] || ZONES.baja, photos: [] };
@@ -665,75 +680,141 @@ function divePeriod() { return {}; }
     .filter(function (photo) { return isFinite(photo.stamp) && photo.stamp >= events[0].start; })
     .sort(function (a, b) { return a.stamp - b.stamp; })
     .forEach(function (photo) {
-      var owner = events.filter(function (event) { return event.start <= photo.stamp; }).pop();
-      owner.photos.push(photo);
+      events.filter(function (event) { return event.start <= photo.stamp; }).pop().photos.push(photo);
     });
 
-  function thumbImage(photo, alt) {
+  // A new section starts on a new local date or after a long gap between shots.
+  function buildSections(event) {
+    var sections = [];
+    event.photos.forEach(function (photo, i) {
+      var prev = event.photos[i - 1];
+      var sameDay = prev && dateText(local(prev.stamp, event.zone)) === dateText(local(photo.stamp, event.zone));
+      if (!prev || !sameDay || photo.stamp - prev.stamp > SESSION_GAP) sections.push({ first: i, photos: [] });
+      sections[sections.length - 1].photos.push(photo);
+    });
+    return sections.map(function (section) {
+      var start = local(section.photos[0].stamp, event.zone);
+      var end = local(section.photos[section.photos.length - 1].stamp, event.zone);
+      var part = daypart(start.getUTCHours());
+      return Object.assign({}, section, {
+        day: dateText(start), part: part,
+        short: (start.getUTCMonth() + 1) + '.' + pad(start.getUTCDate()) + ' ' + part,
+        range: clockText(start) + '–' + clockText(end)
+      });
+    });
+  }
+
+  function thumbImage(photo) {
     var img = document.createElement('img');
     img.src = 'photos/thumb/' + encodeURIComponent(photo.id) + '.webp';
-    img.alt = alt; img.loading = 'lazy'; img.decoding = 'async';
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     img.width = 160; img.height = 120;
     return img;
   }
+  function sectionOf(event, index) {
+    return event.sections.filter(function (section) { return section.first <= index; }).pop();
+  }
 
-  var album = null, index = 0, railButtons = [];
+  var album = null, index = 0, railButtons = [], sectionButtons = [];
   function show(next) {
-    index = (next + album.photos.length) % album.photos.length;
+    var total = album.photos.length;
+    index = (next + total) % total;
     var photo = album.photos[index];
+    var section = sectionOf(album, index);
     var image = el('album-image');
     image.classList.add('loading');
     image.onload = function () { image.classList.remove('loading'); };
     image.src = 'photos/full/' + encodeURIComponent(photo.id) + '.webp';
     image.width = photo.w; image.height = photo.h;
-    image.alt = album.title + ' 사진 ' + (index + 1);
-    el('album-count').textContent = (index + 1) + ' / ' + album.photos.length;
+    image.alt = album.title + ' · ' + section.day + ' ' + section.part + ' 사진';
+    el('album-kicker').textContent = section.day + ' ' + section.part + ' · ' + section.range;
+    el('album-count').textContent = (index - section.first + 1) + ' / ' + section.photos.length;
     el('album-caption').textContent = stampLabel(photo.stamp, album.zone) + ' · ' + stampLabel(photo.stamp, ZONES.korea);
     railButtons.forEach(function (button, i) { button.setAttribute('aria-current', String(i === index)); });
-    var current = railButtons[index];
-    if (current) current.scrollIntoView({ block: 'nearest', inline: 'center' });
+    sectionButtons.forEach(function (button, i) {
+      var active = album.sections[i] === section;
+      button.setAttribute('aria-current', String(active));
+      if (active) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    if (railButtons[index]) railButtons[index].scrollIntoView({ block: 'nearest', inline: 'center' });
     [index + 1, index - 1].forEach(function (i) {
-      var neighbour = album.photos[(i + album.photos.length) % album.photos.length];
-      new Image().src = 'photos/full/' + encodeURIComponent(neighbour.id) + '.webp';
+      new Image().src = 'photos/full/' + encodeURIComponent(album.photos[(i + total) % total].id) + '.webp';
     });
   }
   function open(event, start) {
     album = event;
-    el('album-title').textContent = event.title;
-    el('album-kicker').textContent = '사진첩 · ' + event.photos.length + '장';
-    var rail = el('album-rail');
-    rail.textContent = '';
-    railButtons = event.photos.map(function (photo, i) {
+    el('album-title').textContent = event.title + ' · 사진 ' + event.photos.length + '장';
+    var nav = el('album-sections'), rail = el('album-rail');
+    nav.textContent = ''; rail.textContent = '';
+    sectionButtons = event.sections.map(function (section) {
       var button = document.createElement('button');
-      button.type = 'button'; button.className = 'album-thumb';
-      button.setAttribute('aria-label', (i + 1) + '번째 사진');
-      button.appendChild(thumbImage(photo, ''));
-      button.addEventListener('click', function () { show(i); });
-      rail.appendChild(button);
+      button.type = 'button';
+      button.textContent = section.short;
+      var count = document.createElement('span');
+      count.textContent = section.photos.length;
+      button.appendChild(count);
+      button.setAttribute('aria-label', section.day + ' ' + section.part + ', 사진 ' + section.photos.length + '장');
+      button.addEventListener('click', function () { show(section.first); });
+      nav.appendChild(button);
       return button;
+    });
+    railButtons = [];
+    event.sections.forEach(function (section) {
+      var divider = document.createElement('div');
+      divider.className = 'rail-divider';
+      divider.setAttribute('aria-hidden', 'true');
+      divider.textContent = section.short;
+      rail.appendChild(divider);
+      section.photos.forEach(function (photo, j) {
+        var i = section.first + j;
+        var button = document.createElement('button');
+        button.type = 'button'; button.className = 'album-thumb';
+        button.setAttribute('aria-label', section.short + ' ' + (j + 1) + '번째 사진');
+        button.appendChild(thumbImage(photo));
+        button.addEventListener('click', function () { show(i); });
+        rail.appendChild(button);
+        railButtons.push(button);
+      });
     });
     dialog.showModal();
     show(start);
   }
 
+  function tile(event, section, extra) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.appendChild(thumbImage(section.photos[Math.floor(section.photos.length / 2)]));
+    if (extra > 0) {
+      button.className = 'more';
+      button.setAttribute('data-more', '+' + extra + '묶음');
+      button.setAttribute('aria-label', event.title + ' 사진첩 열기');
+    } else {
+      var label = document.createElement('span');
+      label.className = 'tile-label';
+      var name = document.createElement('b');
+      name.textContent = section.short;
+      var count = document.createElement('small');
+      count.textContent = section.photos.length + '장';
+      label.appendChild(name); label.appendChild(count);
+      button.appendChild(label);
+      button.setAttribute('aria-label', section.day + ' ' + section.part + ' 사진 ' + section.photos.length + '장 보기');
+    }
+    button.addEventListener('click', function () { open(event, section.first); });
+    return button;
+  }
+
   events.forEach(function (event) {
     if (!event.photos.length) return;
+    event.sections = buildSections(event);
     var label = document.createElement('p');
     label.className = 'photo-label';
-    label.textContent = '사진 ' + event.photos.length + '장';
+    label.textContent = '사진 ' + event.photos.length + '장 · ' + event.sections.length + '묶음';
     var strip = document.createElement('div');
     strip.className = 'photo-strip';
-    event.photos.slice(0, STRIP_SIZE).forEach(function (photo, i) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      var rest = event.photos.length - STRIP_SIZE;
-      var isLast = i === STRIP_SIZE - 1 && rest > 0;
-      if (isLast) { button.className = 'more'; button.setAttribute('data-more', '+' + rest); }
-      button.setAttribute('aria-label', event.title + ' 사진첩 열기' + (isLast ? ' (' + event.photos.length + '장)' : ''));
-      button.appendChild(thumbImage(photo, ''));
-      button.addEventListener('click', function () { open(event, i); });
-      strip.appendChild(button);
-    });
+    var overflow = event.sections.length > MAX_TILES;
+    var shown = overflow ? event.sections.slice(0, MAX_TILES - 1) : event.sections;
+    shown.forEach(function (section) { strip.appendChild(tile(event, section, 0)); });
+    if (overflow) strip.appendChild(tile(event, event.sections[MAX_TILES - 1], event.sections.length - shown.length));
     event.row.appendChild(label);
     event.row.appendChild(strip);
   });
