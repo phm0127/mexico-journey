@@ -218,6 +218,10 @@ nav a:hover,.contact-panel a:hover{text-decoration:underline;text-underline-offs
 .album-stage{position:relative;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;padding:0 clamp(8px,5vw,72px)}
 .album-stage img{width:100%;height:100%;min-height:0;min-width:0;max-width:100%;object-fit:contain;transition:opacity 180ms ease}
 .album-stage img.loading{opacity:.35}
+.album-stage video{width:100%;height:100%;min-height:0;min-width:0;max-width:100%;object-fit:contain;background:#000;border-radius:6px}
+.album-stage [hidden]{display:none}
+.album-thumb.is-video{position:relative}
+.album-thumb.is-video::after{content:"▶";position:absolute;right:3px;bottom:3px;font-size:.55rem;line-height:1;color:#fff;background:#061f27cc;border-radius:4px;padding:2px 4px}
 .album-stage figcaption{text-align:center;font-size:.8rem;color:#a7c7bc;padding:8px 0 2px;font-variant-numeric:tabular-nums}
 .album-stage .album-prev,.album-stage .album-next{position:absolute;top:calc(50% - 21px);backdrop-filter:blur(6px)}
 .album-prev{left:clamp(6px,1.5vw,18px)}
@@ -640,6 +644,7 @@ function divePeriod() { return {}; }
   <nav class="album-sections" id="album-sections" aria-label="날짜·시간대"></nav>
   <figure class="album-stage">
     <img id="album-image" alt="">
+    <video id="album-video" controls playsinline preload="metadata" hidden></video>
     <figcaption id="album-caption"></figcaption>
     <button type="button" class="album-prev" id="album-prev" aria-label="이전 사진">‹</button>
     <button type="button" class="album-next" id="album-next" aria-label="다음 사진">›</button>
@@ -663,6 +668,21 @@ function divePeriod() { return {}; }
   function dateText(d) { return (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '. (' + WEEKDAYS[d.getUTCDay()] + ')'; }
   function clockText(d) { return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
   function stampLabel(stamp, zone) { var d = local(stamp, zone); return zone.label + ' ' + dateText(d) + ' ' + clockText(d); }
+  function countText(items, short) {
+    var videos = items.filter(function (item) { return item.video; }).length, stills = items.length - videos, parts = [];
+    if (stills) parts.push(short ? stills + '장' : '사진 ' + stills + '장');
+    if (videos) parts.push('영상 ' + videos + (short ? '' : '개'));
+    return parts.join(' · ');
+  }
+  function durationText(seconds) { var s = Math.round(seconds); return Math.floor(s / 60) + ':' + pad(s % 60); }
+  function itemCaption(photo, zone) {
+    var prefix = photo.video ? '영상 ' + durationText(photo.dur) + ' · ' : '';
+    if (photo.approx) {
+      var d = local(photo.stamp, zone);
+      return prefix + zone.label + ' ' + dateText(d) + ' ' + daypart(d.getUTCHours()) + ' · 촬영 시각 추정';
+    }
+    return prefix + stampLabel(photo.stamp, zone) + ' · ' + stampLabel(photo.stamp, ZONES.korea);
+  }
   function daypart(hour) { return DAYPARTS.filter(function (part) { return part[0] <= hour; }).pop()[1]; }
   function rowStart(row) {
     var time = row.querySelector('.when time');
@@ -716,20 +736,38 @@ function divePeriod() { return {}; }
   }
 
   var album = null, index = 0, railButtons = [], sectionButtons = [];
+  function stopVideo() {
+    var video = el('album-video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.hidden = true;
+  }
   function show(next) {
     var total = album.photos.length;
     index = (next + total) % total;
     var photo = album.photos[index];
     var section = sectionOf(album, index);
-    var image = el('album-image');
-    image.classList.add('loading');
-    image.onload = function () { image.classList.remove('loading'); };
-    image.src = 'photos/full/' + encodeURIComponent(photo.id) + '.webp';
-    image.width = photo.w; image.height = photo.h;
-    image.alt = album.title + ' · ' + section.day + ' ' + section.part + ' 사진';
+    var image = el('album-image'), video = el('album-video');
+    var still = 'photos/full/' + encodeURIComponent(photo.id) + '.webp';
+    if (photo.video) {
+      image.hidden = true;
+      video.hidden = false;
+      video.poster = still;
+      video.src = 'photos/video/' + encodeURIComponent(photo.id) + '.mp4';
+      video.setAttribute('aria-label', section.day + ' ' + section.part + ' 영상');
+    } else {
+      stopVideo();
+      image.hidden = false;
+      image.classList.add('loading');
+      image.onload = function () { image.classList.remove('loading'); };
+      image.src = still;
+      image.width = photo.w; image.height = photo.h;
+      image.alt = album.title + ' · ' + section.day + ' ' + section.part + ' 사진';
+    }
     el('album-kicker').textContent = section.day + ' ' + section.part + ' · ' + section.range;
     el('album-count').textContent = (index - section.first + 1) + ' / ' + section.photos.length;
-    el('album-caption').textContent = stampLabel(photo.stamp, album.zone) + ' · ' + stampLabel(photo.stamp, ZONES.korea);
+    el('album-caption').textContent = itemCaption(photo, album.zone);
     railButtons.forEach(function (button, i) { button.setAttribute('aria-current', String(i === index)); });
     sectionButtons.forEach(function (button, i) {
       var active = album.sections[i] === section;
@@ -743,7 +781,7 @@ function divePeriod() { return {}; }
   }
   function open(event, start) {
     album = event;
-    el('album-title').textContent = event.title + ' · 사진 ' + event.photos.length + '장';
+    el('album-title').textContent = event.title + ' · ' + countText(event.photos);
     var nav = el('album-sections'), rail = el('album-rail');
     nav.textContent = ''; rail.textContent = '';
     sectionButtons = event.sections.map(function (section) {
@@ -753,7 +791,7 @@ function divePeriod() { return {}; }
       var count = document.createElement('span');
       count.textContent = section.photos.length;
       button.appendChild(count);
-      button.setAttribute('aria-label', section.day + ' ' + section.part + ', 사진 ' + section.photos.length + '장');
+      button.setAttribute('aria-label', section.day + ' ' + section.part + ', ' + countText(section.photos));
       button.addEventListener('click', function () { show(section.first); });
       nav.appendChild(button);
       return button;
@@ -768,8 +806,8 @@ function divePeriod() { return {}; }
       section.photos.forEach(function (photo, j) {
         var i = section.first + j;
         var button = document.createElement('button');
-        button.type = 'button'; button.className = 'album-thumb';
-        button.setAttribute('aria-label', section.short + ' ' + (j + 1) + '번째 사진');
+        button.type = 'button'; button.className = photo.video ? 'album-thumb is-video' : 'album-thumb';
+        button.setAttribute('aria-label', section.short + ' ' + (j + 1) + '번째 ' + (photo.video ? '영상' : '사진'));
         button.appendChild(thumbImage(photo));
         button.addEventListener('click', function () { show(i); });
         rail.appendChild(button);
@@ -794,10 +832,10 @@ function divePeriod() { return {}; }
       var name = document.createElement('b');
       name.textContent = section.short;
       var count = document.createElement('small');
-      count.textContent = section.photos.length + '장';
+      count.textContent = countText(section.photos, true);
       label.appendChild(name); label.appendChild(count);
       button.appendChild(label);
-      button.setAttribute('aria-label', section.day + ' ' + section.part + ' 사진 ' + section.photos.length + '장 보기');
+      button.setAttribute('aria-label', section.day + ' ' + section.part + ' ' + countText(section.photos) + ' 보기');
     }
     button.addEventListener('click', function () { open(event, section.first); });
     return button;
@@ -808,7 +846,7 @@ function divePeriod() { return {}; }
     event.sections = buildSections(event);
     var label = document.createElement('p');
     label.className = 'photo-label';
-    label.textContent = '사진 ' + event.photos.length + '장 · ' + event.sections.length + '묶음';
+    label.textContent = countText(event.photos) + ' · ' + event.sections.length + '묶음';
     var strip = document.createElement('div');
     strip.className = 'photo-strip';
     var overflow = event.sections.length > MAX_TILES;
@@ -820,6 +858,7 @@ function divePeriod() { return {}; }
   });
 
   el('album-close').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('close', stopVideo);
   el('album-prev').addEventListener('click', function () { show(index - 1); });
   el('album-next').addEventListener('click', function () { show(index + 1); });
   dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
