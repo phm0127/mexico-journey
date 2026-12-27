@@ -722,7 +722,7 @@ function divePeriod() { return {}; }
   var dialog = document.getElementById('album');
   if (!Array.isArray(photos) || !photos.length || !dialog || typeof dialog.showModal !== 'function') return;
   var el = function (id) { return document.getElementById(id); };
-  var HOUR = 3600000, MAX_TILES = 6, SWIPE_PX = 40, SESSION_GAP = 2 * HOUR, FEATURE_TILES = 5;
+  var HOUR = 3600000, MAX_TILES = 6, SWIPE_PX = 40, SESSION_GAP = 2 * HOUR, MIN_SECTION = 3, FEATURE_TILES = 5;
   var ZONES = { korea: { shift: 9, label: '한국' }, baja: { shift: -7, label: '현지' }, mexico: { shift: -6, label: '현지' } };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var DAYPARTS = [[0, '새벽'], [5, '오전'], [12, '오후'], [17, '저녁'], [21, '밤']];
@@ -772,19 +772,32 @@ function divePeriod() { return {}; }
       events.filter(function (event) { return event.start <= photo.stamp; }).pop().photos.push(photo);
     });
 
-  // A new section starts on a new local date or after a long gap between shots.
+  // A section is one stretch of shooting (same day, gaps under SESSION_GAP); stray shots (fewer than MIN_SECTION) join a neighbouring section of the same day.
   function buildSections(event) {
     var sections = [];
     event.photos.forEach(function (photo, i) {
       var prev = event.photos[i - 1];
-      var sameDay = prev && dateText(local(prev.stamp, event.zone)) === dateText(local(photo.stamp, event.zone));
-      if (!prev || !sameDay || photo.stamp - prev.stamp > SESSION_GAP) sections.push({ first: i, photos: [] });
+      var at = local(photo.stamp, event.zone);
+      var before = prev && local(prev.stamp, event.zone);
+      var sameDay = prev && dateText(before) === dateText(at);
+      var gap = prev ? photo.stamp - prev.stamp : 0;
+      if (!prev || !sameDay || gap > SESSION_GAP) sections.push({ first: i, photos: [] });
       sections[sections.length - 1].photos.push(photo);
     });
-    return sections.map(function (section) {
+    var merged = sections.reduce(function (list, section) {
+      var last = list[list.length - 1];
+      var day = function (sec) { return dateText(local(sec.photos[0].stamp, event.zone)); };
+      var tiny = function (sec) { return sec.photos.length < MIN_SECTION; };
+      if (last && day(last) === day(section) && (tiny(section) || tiny(last))) {
+        return list.slice(0, -1).concat({ first: last.first, photos: last.photos.concat(section.photos) });
+      }
+      return list.concat(section);
+    }, []);
+    return merged.map(function (section) {
       var start = local(section.photos[0].stamp, event.zone);
       var end = local(section.photos[section.photos.length - 1].stamp, event.zone);
-      var part = daypart(start.getUTCHours());
+      var startPart = daypart(start.getUTCHours()), endPart = daypart(end.getUTCHours());
+      var part = startPart === endPart || end - start < SESSION_GAP ? startPart : startPart + '–' + endPart;
       return Object.assign({}, section, {
         event: event, zone: event.zone, day: dateText(start), part: part,
         short: (start.getUTCMonth() + 1) + '.' + pad(start.getUTCDate()) + ' ' + part,
